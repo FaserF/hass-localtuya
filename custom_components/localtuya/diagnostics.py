@@ -75,9 +75,24 @@ async def async_get_device_diagnostics(
         # local_key_obfuscated = "{local_key[0:3]}...{local_key[-3:]}"
         # data[DEVICE_CLOUD_INFO][CONF_LOCAL_KEY] = local_key_obfuscated
 
-    # data["log"] = hass.data[DOMAIN][CONF_DEVICES][dev_id].logger.retrieve_log()
     if discovery := hass.data[DOMAIN].get(DATA_DISCOVERY):
         data["Discovered_Devices"] = discovery.devices.get(dev_id)
+    
+    data["device_registry_info"] = {
+        "identifiers": list(device.identifiers),
+        "connections": list(device.connections),
+    }
+    
+    host = data[DEVICE_CONFIG].get("host")
+    data["all_device_trackers"] = [
+        {
+            "entity_id": state.entity_id,
+            "ip": state.attributes.get("ip"),
+            "host": state.attributes.get("host"),
+            "mac": state.attributes.get("mac"),
+        }
+        for state in hass.states.async_all("device_tracker")
+    ]
     return data
 
 

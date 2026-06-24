@@ -214,6 +214,8 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
     @property
     def device_info(self):
         """Return device information for the device registry."""
+        from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, format_mac
+
         device_config = self._device_config
         device_info = DeviceInfo(
             # Serial numbers are unique identifiers within a specific domain
@@ -225,6 +227,14 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
         )
         if self._device.is_subdevice and self._device.id != self._device.gateway.id:
             device_info[ATTR_VIA_DEVICE] = (DOMAIN, f"local_{self._device.gateway.id}")
+            
+        mac = self._device.mac_address
+        if mac:
+            formatted_mac = format_mac(mac)
+            device_info["connections"] = {(CONNECTION_NETWORK_MAC, formatted_mac)}
+            # Force merging with OpenWrt device by adding its identifier
+            device_info["identifiers"].add(("openwrt", formatted_mac.lower()))
+            
         return device_info
 
     @property

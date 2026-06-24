@@ -111,6 +111,106 @@ class TuyaDevice(TuyaListener, ContextualLogger):
             self.dps_to_request[dp.split(" ")[0]] = None
 
         self.set_logger(_LOGGER, dev.id, dev.enable_debug, self.friendly_name)
+        self._mac_address = None
+
+        # Start MAC resolution task
+        if dev.host:
+            self._resolve_mac_sync()
+            self._resolve_task = asyncio.create_task(self._resolve_mac_task())
+
+    def _resolve_mac_sync(self):
+        """Try to resolve MAC address synchronously from current states."""
+        try:
+            for state in self.hass.states.async_all():
+                if not state.entity_id.startswith("device_tracker."):
+                    continue
+                state_ip = state.attributes.get("ip") or state.attributes.get("host")
+                state_mac = state.attributes.get("mac")
+                
+                if state_ip == self._device_config.host and state_mac:
+                    from homeassistant.helpers import device_registry as dr
+                    self._mac_address = dr.format_mac(state_mac)
+                    _LOGGER.debug("[%s] Resolved MAC %s immediately from %s", self.id, self._mac_address, state.entity_id)
+                    break
+        except Exception:
+            pass
+
+    async def _resolve_mac_task(self):
+        import asyncio
+        from .const import DOMAIN
+        host = self._device_config.host
+        try:
+            # Wait a bit for other integrations to load
+            await asyncio.sleep(15)
+            
+            while not self._mac_address:
+                suffix = self.id[-6:].lower()
+                mac = None
+                for state in self.hass.states.async_all():
+                    if not state.entity_id.startswith("device_tracker."):
+                        continue
+                    match = False
+                    # Check IP
+                    state_ip = str(state.attributes.get("ip") or state.attributes.get("host") or "")
+                    if state_ip == host:
+                        match = True
+                    # Check ID Suffix
+                    elif suffix in state.entity_id.lower():
+                        match = True
+                    
+                    if match:
+                        if maybe_mac := state.attributes.get("mac"):
+                            mac = maybe_mac
+                            break
+                
+                if mac:
+                    self._mac_address = mac
+                    from homeassistant.helpers import device_registry as dr
+                    device_registry = dr.async_get(self.hass)
+                    formatted_mac = dr.format_mac(mac)
+                    
+                    # Try to find LocalTuya device
+                    device = device_registry.async_get_device(
+                        identifiers={(DOMAIN, f"local_{self.id}")}
+                    )
+                    
+                    # If not found by identifier, search all
+                    if not device:
+                        for d in device_registry.devices.values():
+                            if any(ident[0] == DOMAIN and ident[1] == f"local_{self.id}" for ident in d.identifiers):
+                                device = d
+                                break
+                    
+                    if device:
+                        formatted_mac = dr.format_mac(mac)
+                        # Find ANY other device with this MAC (e.g. from OpenWrt)
+                        target_device = device_registry.async_get_device(
+                            connections={(dr.CONNECTION_NETWORK_MAC, formatted_mac)}
+                        )
+                        
+                        if target_device and target_device.id != device.id:
+                            _LOGGER.warning("[%s] Found device %s by MAC %s. Merging LocalTuya device into it...", self.id, target_device.id, formatted_mac)
+                            if hasattr(device_registry, "async_merge_devices"):
+                                await device_registry.async_merge_devices(device.id, target_device.id)
+                            else:
+                                new_ids = set(target_device.identifiers)
+                                new_ids.add((DOMAIN, f"local_{self.id}"))
+                                new_ids.add(("openwrt", formatted_mac.lower()))
+                                device_registry.async_update_device(target_device.id, new_identifiers=new_ids)
+                        elif not target_device or target_device.id == device.id:
+                            _LOGGER.warning("[%s] No other device found with MAC %s, updating current device.", self.id, formatted_mac)
+                            new_ids = set(device.identifiers)
+                            new_ids.add(("openwrt", formatted_mac.lower()))
+                            device_registry.async_update_device(
+                                device.id,
+                                new_identifiers=new_ids,
+                                merge_connections={(dr.CONNECTION_NETWORK_MAC, formatted_mac)}
+                            )
+                    break
+                
+                await asyncio.sleep(60)
+        except Exception as err:
+            _LOGGER.debug("[%s] MAC resolution task error: %s", self.id, err)
 
     @property
     def friendly_name(self):
@@ -142,6 +242,42 @@ class TuyaDevice(TuyaListener, ContextualLogger):
             return last_update < device_sleep
 
         return False
+
+    @property
+    def mac_address(self) -> str | None:
+        """Return the mac address of the device if available."""
+        if getattr(self, "_mac_address", None):
+            return self._mac_address
+
+        mac = None
+        # Check cloud data
+        if getattr(self, "_hass_entry", None) and getattr(self._hass_entry, "cloud_data", None):
+            cloud_devs = self._hass_entry.cloud_data.device_list
+            if self.id in cloud_devs:
+                mac = cloud_devs[self.id].get("mac")
+        
+        # Check discovery data
+        if not mac and DATA_DISCOVERY in self.hass.data.get(DOMAIN, {}):
+            discovery = self.hass.data[DOMAIN][DATA_DISCOVERY]
+            if self.id in discovery.devices:
+                mac = discovery.devices[self.id].get("mac")
+        
+        # Check device_tracker fallback
+        if not mac and self._device_config.host:
+            suffix = self.id[-6:].lower()
+            for state in self.hass.states.async_all("device_tracker"):
+                if (state.attributes.get("ip") == self._device_config.host or 
+                    state.attributes.get("host") == self._device_config.host or
+                    suffix in state.entity_id.lower()):
+                    if maybe_mac := state.attributes.get("mac"):
+                        mac = maybe_mac
+                        break
+
+        if mac:
+            self._mac_address = mac
+            return mac
+            
+        return None
 
     @property
     def is_write_only(self):
