@@ -1,13 +1,16 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.alarm_control_panel import (
-    LocalTuyaAlarmControlPanel,
     DEFAULT_SUPPORTED_MODES,
-    DOMAIN as PLATFORM_DOMAIN,
-    TuyaMode,
     AlarmControlPanelState,
+    LocalTuyaAlarmControlPanel,
+    TuyaMode,
 )
+from custom_components.localtuya.alarm_control_panel import (
+    DOMAIN as PLATFORM_DOMAIN,
+)
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

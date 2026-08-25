@@ -1,16 +1,15 @@
-from enum import StrEnum
 from dataclasses import dataclass, field
+from enum import StrEnum
 from typing import Any
 
 from homeassistant.const import (
+    CONF_DEVICE_CLASS,
+    CONF_ENTITY_CATEGORY,
     CONF_FRIENDLY_NAME,
     CONF_ICON,
-    CONF_ENTITY_CATEGORY,
-    CONF_DEVICE_CLASS,
-    Platform,
-    EntityCategory,
 )
-from ...const import CONF_CLEAN_AREA_DP, CONF_DPS_STRINGS, CONF_STATE_CLASS
+
+from ...const import CONF_STATE_CLASS
 
 
 # Obtain values from cloud data.

@@ -1,24 +1,24 @@
 """
-    This a file contains available tuya data
-    https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
+This a file contains available tuya data
+https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
 
-    Credits: official HA Tuya integration.
-    Modified by: xZetsubou
+Credits: official HA Tuya integration.
+Modified by: xZetsubou
 """
 
 from homeassistant.components.number import NumberDeviceClass
 from homeassistant.const import (
+    CONF_UNIT_OF_MEASUREMENT,
     PERCENTAGE,
-    UnitOfTime,
+    UnitOfElectricCurrent,
+    UnitOfLength,
     UnitOfPower,
     UnitOfTemperature,
-    CONF_UNIT_OF_MEASUREMENT,
-    UnitOfLength,
-    UnitOfElectricCurrent,
+    UnitOfTime,
 )
 
-from .base import DPCode, LocalTuyaEntity, EntityCategory, CLOUD_VALUE
-from ...const import CONF_MIN_VALUE, CONF_MAX_VALUE, CONF_STEPSIZE, CONF_SCALING
+from ...const import CONF_MAX_VALUE, CONF_MIN_VALUE, CONF_SCALING, CONF_STEPSIZE
+from .base import CLOUD_VALUE, DPCode, EntityCategory, LocalTuyaEntity
 
 
 def localtuya_numbers(_min, _max, _step=1, _scale=1, unit=None) -> dict:

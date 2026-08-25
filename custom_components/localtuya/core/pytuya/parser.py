@@ -1,12 +1,13 @@
 """Tuya messages parser."""
 
+import binascii
+import hmac
 import logging
 import struct
-import hmac
-import binascii
-from hashlib import md5, sha256
-from .const import Affix, MessagesFormat, TuyaHeader, TuyaMessage
+from hashlib import sha256
+
 from .cipher import AESCipher
+from .const import Affix, MessagesFormat, TuyaHeader, TuyaMessage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -216,4 +217,3 @@ def parse_header(data: bytes, logger=_LOGGER):
 class DecodeError(Exception):
     """Specific Exception caused by decoding error."""
 
-    pass

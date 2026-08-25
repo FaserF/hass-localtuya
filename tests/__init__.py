@@ -1,19 +1,19 @@
 """Init localtuya tests"""
 
 import asyncio
-import homeassistant.util.ulid as ulid_util
-import os, sys
-import pytest
+import os
+import sys
 import threading
 import time
-
 from typing import Any
 from unittest.mock import AsyncMock, Mock
+
+import homeassistant.util.ulid as ulid_util
+import pytest
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from custom_components.localtuya import TuyaCloudApi
-from custom_components.localtuya import coordinator
-from custom_components.localtuya import entity
+
+from custom_components.localtuya import TuyaCloudApi, coordinator, entity
 from custom_components.localtuya.const import DOMAIN
 
 HOST = "192.168.1.100"
@@ -82,4 +82,4 @@ def create_entry(config: dict[str, dict[str, Any]]):
 
 
 def get_entites(device: coordinator.TuyaDevice):
-    return getattr(device, "_entities")
+    return device._entities

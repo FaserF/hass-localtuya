@@ -1,11 +1,11 @@
 """
-    This a file contains available tuya data
-    https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
-    Credits: official HA Tuya integration.
-    Modified by: xZetsubou
+This a file contains available tuya data
+https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
+Credits: official HA Tuya integration.
+Modified by: xZetsubou
 """
 
-from .base import DPCode, LocalTuyaEntity, CLOUD_VALUE
+from .base import CLOUD_VALUE, DPCode, LocalTuyaEntity
 
 CONF_POWERGO_DP = "powergo_dp"
 CONF_IDLE_STATUS_VALUE = "idle_status_value"

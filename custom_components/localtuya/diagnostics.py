@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
 from . import HassLocalTuyaData
-from .const import CONF_LOCAL_KEY, CONF_USER_ID, DOMAIN, CONF_NO_CLOUD, DATA_DISCOVERY
+from .const import CONF_LOCAL_KEY, CONF_NO_CLOUD, CONF_USER_ID, DATA_DISCOVERY, DOMAIN
 
 CLOUD_DEVICES = "cloud_devices"
 DEVICE_CONFIG = "device_config"
@@ -77,12 +77,12 @@ async def async_get_device_diagnostics(
 
     if discovery := hass.data[DOMAIN].get(DATA_DISCOVERY):
         data["Discovered_Devices"] = discovery.devices.get(dev_id)
-    
+
     data["device_registry_info"] = {
         "identifiers": list(device.identifiers),
         "connections": list(device.connections),
     }
-    
+
     host = data[DEVICE_CONFIG].get("host")
     data["all_device_trackers"] = [
         {

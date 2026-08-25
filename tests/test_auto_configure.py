@@ -1,10 +1,10 @@
-from . import *
-from custom_components.localtuya.core.ha_entities import (
-    gen_localtuya_entities,
-    DATA_PLATFORMS,
-)
 from custom_components.localtuya.const import PLATFORMS
+from custom_components.localtuya.core.ha_entities import (
+    DATA_PLATFORMS,
+    gen_localtuya_entities,
+)
 
+from . import *
 
 COVER_DEVICE_DATA = {
     "device_config": {

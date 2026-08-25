@@ -1,6 +1,7 @@
 """Tuya Device API"""
 
 from __future__ import annotations
+
 import asyncio
 import errno
 import logging
@@ -8,40 +9,40 @@ import time
 from datetime import timedelta
 from typing import Any, NamedTuple
 
-
-from homeassistant.core import HomeAssistant, CALLBACK_TYPE, callback, State
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ID, CONF_DEVICES, CONF_HOST, CONF_DEVICE_ID
-from homeassistant.helpers.event import async_track_time_interval, async_call_later
+from homeassistant.const import CONF_DEVICE_ID, CONF_DEVICES, CONF_HOST
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
     dispatcher_send,
 )
-
-from .core.cloud_api import TuyaCloudApi
-from .core.pytuya import (
-    ContextualLogger,
-    HEARTBEAT_INTERVAL,
-    TIMEOUT_CONNECT,
-    SubdeviceState,
-    TuyaListener,
-    TuyaProtocol,
-    connect as pytuya_connect,
-)
-from .core.pytuya.parser import DecodeError
+from homeassistant.helpers.event import async_track_time_interval
 
 from .const import (
     ATTR_UPDATED_AT,
     CONF_GATEWAY_ID,
     CONF_LOCAL_KEY,
-    CONF_NODE_ID,
     CONF_NO_CLOUD,
+    CONF_NODE_ID,
     CONF_TUYA_IP,
     DATA_DISCOVERY,
     DOMAIN,
-    DeviceConfig,
     RESTORE_STATES,
+    DeviceConfig,
 )
+from .core.cloud_api import TuyaCloudApi
+from .core.pytuya import (
+    HEARTBEAT_INTERVAL,
+    TIMEOUT_CONNECT,
+    ContextualLogger,
+    SubdeviceState,
+    TuyaListener,
+    TuyaProtocol,
+)
+from .core.pytuya import (
+    connect as pytuya_connect,
+)
+from .core.pytuya.parser import DecodeError
 
 _LOGGER = logging.getLogger(__name__)
 RECONNECT_INTERVAL = timedelta(seconds=5)
@@ -126,23 +127,31 @@ class TuyaDevice(TuyaListener, ContextualLogger):
                     continue
                 state_ip = state.attributes.get("ip") or state.attributes.get("host")
                 state_mac = state.attributes.get("mac")
-                
+
                 if state_ip == self._device_config.host and state_mac:
                     from homeassistant.helpers import device_registry as dr
+
                     self._mac_address = dr.format_mac(state_mac)
-                    _LOGGER.debug("[%s] Resolved MAC %s immediately from %s", self.id, self._mac_address, state.entity_id)
+                    _LOGGER.debug(
+                        "[%s] Resolved MAC %s immediately from %s",
+                        self.id,
+                        self._mac_address,
+                        state.entity_id,
+                    )
                     break
         except Exception:
             pass
 
     async def _resolve_mac_task(self):
         import asyncio
+
         from .const import DOMAIN
+
         host = self._device_config.host
         try:
             # Wait a bit for other integrations to load
             await asyncio.sleep(15)
-            
+
             while not self._mac_address:
                 suffix = self.id[-6:].lower()
                 mac = None
@@ -151,63 +160,81 @@ class TuyaDevice(TuyaListener, ContextualLogger):
                         continue
                     match = False
                     # Check IP
-                    state_ip = str(state.attributes.get("ip") or state.attributes.get("host") or "")
-                    if state_ip == host:
+                    state_ip = str(
+                        state.attributes.get("ip") or state.attributes.get("host") or ""
+                    )
+                    if state_ip == host or suffix in state.entity_id.lower():
                         match = True
-                    # Check ID Suffix
-                    elif suffix in state.entity_id.lower():
-                        match = True
-                    
+
                     if match:
                         if maybe_mac := state.attributes.get("mac"):
                             mac = maybe_mac
                             break
-                
+
                 if mac:
                     self._mac_address = mac
                     from homeassistant.helpers import device_registry as dr
+
                     device_registry = dr.async_get(self.hass)
                     formatted_mac = dr.format_mac(mac)
-                    
+
                     # Try to find LocalTuya device
                     device = device_registry.async_get_device(
                         identifiers={(DOMAIN, f"local_{self.id}")}
                     )
-                    
+
                     # If not found by identifier, search all
                     if not device:
                         for d in device_registry.devices.values():
-                            if any(ident[0] == DOMAIN and ident[1] == f"local_{self.id}" for ident in d.identifiers):
+                            if any(
+                                ident[0] == DOMAIN and ident[1] == f"local_{self.id}"
+                                for ident in d.identifiers
+                            ):
                                 device = d
                                 break
-                    
+
                     if device:
                         formatted_mac = dr.format_mac(mac)
                         # Find ANY other device with this MAC (e.g. from OpenWrt)
                         target_device = device_registry.async_get_device(
                             connections={(dr.CONNECTION_NETWORK_MAC, formatted_mac)}
                         )
-                        
+
                         if target_device and target_device.id != device.id:
-                            _LOGGER.warning("[%s] Found device %s by MAC %s. Merging LocalTuya device into it...", self.id, target_device.id, formatted_mac)
+                            _LOGGER.warning(
+                                "[%s] Found device %s by MAC %s. Merging LocalTuya device into it...",
+                                self.id,
+                                target_device.id,
+                                formatted_mac,
+                            )
                             if hasattr(device_registry, "async_merge_devices"):
-                                await device_registry.async_merge_devices(device.id, target_device.id)
+                                await device_registry.async_merge_devices(
+                                    device.id, target_device.id
+                                )
                             else:
                                 new_ids = set(target_device.identifiers)
                                 new_ids.add((DOMAIN, f"local_{self.id}"))
                                 new_ids.add(("openwrt", formatted_mac.lower()))
-                                device_registry.async_update_device(target_device.id, new_identifiers=new_ids)
+                                device_registry.async_update_device(
+                                    target_device.id, new_identifiers=new_ids
+                                )
                         elif not target_device or target_device.id == device.id:
-                            _LOGGER.warning("[%s] No other device found with MAC %s, updating current device.", self.id, formatted_mac)
+                            _LOGGER.warning(
+                                "[%s] No other device found with MAC %s, updating current device.",
+                                self.id,
+                                formatted_mac,
+                            )
                             new_ids = set(device.identifiers)
                             new_ids.add(("openwrt", formatted_mac.lower()))
                             device_registry.async_update_device(
                                 device.id,
                                 new_identifiers=new_ids,
-                                merge_connections={(dr.CONNECTION_NETWORK_MAC, formatted_mac)}
+                                merge_connections={
+                                    (dr.CONNECTION_NETWORK_MAC, formatted_mac)
+                                },
                             )
                     break
-                
+
                 await asyncio.sleep(60)
         except Exception as err:
             _LOGGER.debug("[%s] MAC resolution task error: %s", self.id, err)
@@ -237,7 +264,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
     def is_sleep(self):
         """Return whether the device is sleep or not."""
         if (device_sleep := self._device_config.sleep_time) > 0:
-            setattr(self, "low_power", True)
+            self.low_power = True
             last_update = time.monotonic() - self._last_update_time
             return last_update < device_sleep
 
@@ -251,24 +278,28 @@ class TuyaDevice(TuyaListener, ContextualLogger):
 
         mac = None
         # Check cloud data
-        if getattr(self, "_hass_entry", None) and getattr(self._hass_entry, "cloud_data", None):
+        if getattr(self, "_hass_entry", None) and getattr(
+            self._hass_entry, "cloud_data", None
+        ):
             cloud_devs = self._hass_entry.cloud_data.device_list
             if self.id in cloud_devs:
                 mac = cloud_devs[self.id].get("mac")
-        
+
         # Check discovery data
         if not mac and DATA_DISCOVERY in self.hass.data.get(DOMAIN, {}):
             discovery = self.hass.data[DOMAIN][DATA_DISCOVERY]
             if self.id in discovery.devices:
                 mac = discovery.devices[self.id].get("mac")
-        
+
         # Check device_tracker fallback
         if not mac and self._device_config.host:
             suffix = self.id[-6:].lower()
             for state in self.hass.states.async_all("device_tracker"):
-                if (state.attributes.get("ip") == self._device_config.host or 
-                    state.attributes.get("host") == self._device_config.host or
-                    suffix in state.entity_id.lower()):
+                if (
+                    state.attributes.get("ip") == self._device_config.host
+                    or state.attributes.get("host") == self._device_config.host
+                    or suffix in state.entity_id.lower()
+                ):
                     if maybe_mac := state.attributes.get("mac"):
                         mac = maybe_mac
                         break
@@ -276,7 +307,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
         if mac:
             self._mac_address = mac
             return mac
-            
+
         return None
 
     @property
@@ -370,7 +401,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
             except Exception as ex:  # pylint: disable=broad-except
                 await self.abort_connect()
                 if not self.is_sleep:
-                    self.warning(f"Failed to connect to {host}: {str(ex)}")
+                    self.warning(f"Failed to connect to {host}: {ex!s}")
                 if "key" in str(ex):
                     update_localkey = True
                     break
@@ -398,7 +429,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
                 self.exception(f"Handshake with {host} failed: due to {type(e)}: {e}")
                 await self.abort_connect()
                 update_localkey = True
-            except asyncio.CancelledError as e:
+            except asyncio.CancelledError:
                 await self.abort_connect()
                 self._task_connect = None
             except Exception as e:
@@ -531,7 +562,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
             except (TimeoutError, Exception) as ex:
                 self.debug(f"Failed to set values {payload} --> {ex}", force=True)
         elif not self.connected:
-            self.error(f"Device is not connected.")
+            self.error("Device is not connected.")
 
     async def set_dp(self, state, dp_index):
         """Change value of a DP of the Tuya device."""
@@ -645,7 +676,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
         if self._entry.data.get(CONF_NO_CLOUD, True):
             return self.info("Ensure that localkey hasn't changed and it's correct")
 
-        self.info(f"Trying to update local-key...")
+        self.info("Trying to update local-key...")
         dev_id = self._device_config.id
         cloud_api = self._hass_entry.cloud_data
         await cloud_api.async_get_devices_list(force_update=True)
@@ -680,7 +711,7 @@ class TuyaDevice(TuyaListener, ContextualLogger):
             new_data[CONF_DEVICES][dev_id][CONF_LOCAL_KEY] = self.local_key
             new_data[ATTR_UPDATED_AT] = str(int(time.time() * 1000))
             self.hass.config_entries.async_update_entry(self._entry, data=new_data)
-            self.info(f"Local-key has been updated")
+            self.info("Local-key has been updated")
 
     def filter_subdevices(self):
         """Remove closed subdevices that are closed."""

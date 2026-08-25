@@ -1,10 +1,13 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.remote import (
-    LocalTuyaRemote,
     DOMAIN as PLATFORM_DOMAIN,
 )
+from custom_components.localtuya.remote import (
+    LocalTuyaRemote,
+)
+
+from . import *
 
 STATE_ON = "activated"
 CONFIG = {

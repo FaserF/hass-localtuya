@@ -1,10 +1,13 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.humidifier import (
-    LocalTuyaHumidifier,
     DOMAIN as PLATFORM_DOMAIN,
 )
+from custom_components.localtuya.humidifier import (
+    LocalTuyaHumidifier,
+)
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

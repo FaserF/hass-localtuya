@@ -1,5 +1,4 @@
 # PyTuya Module
-# -*- coding: utf-8 -*-
 """
 Python module to interface with Tuya WiFi smart devices.
 
@@ -35,32 +34,31 @@ Credits
     Several CLI tools and code for Tuya devices
 """
 
-import os
 import asyncio
-import errno
 import base64
 import binascii
+import errno
 import hmac
 import json
 import logging
+import os
 import struct
 import time
 import weakref
 from abc import ABC, abstractmethod
-from typing import Self
 from hashlib import md5, sha256
-from .cipher import AESCipher
-
+from typing import Self
 
 from . import parser
+from .cipher import AESCipher
 from .const import (
-    CMDType,
-    SubdeviceState,
     Affix,
-    TuyaHeader,
-    TuyaMessage,
+    CMDType,
     MessagePayload,
     MessagesFormat,
+    SubdeviceState,
+    TuyaHeader,
+    TuyaMessage,
 )
 
 version_tuple = (2025, 7, 0)
@@ -319,7 +317,6 @@ class MessageDispatcher(ContextualLogger):
         suffixes_bin = {suffix.bin for suffix in Affix.suffixes}
         header_len = struct.calcsize(MessagesFormat.END_55AA)
         while self.buffer:
-
             # Check if enough data for measage header
             if len(self.buffer) < header_len:
                 break
@@ -391,7 +388,7 @@ class MessageDispatcher(ContextualLogger):
         elif msg.cmd == CMDType.LAN_EXT_STREAM:
             self._release_listener(self.SUB_DEVICE_QUERY_SEQNO, msg)
             if msg.payload:
-                self.debug(f"Got Sub-devices status update")
+                self.debug("Got Sub-devices status update")
                 self.callback_status_update(msg)
         else:
             if msg.cmd == CMDType.CONTROL_NEW or not msg.payload:
@@ -692,7 +689,7 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
 
     def clean_up_session(self):
         """Clean up session."""
-        self.debug(f"Cleaning up session.")
+        self.debug("Cleaning up session.")
         self.real_local_key = self.local_key
 
         if self.heartbeater:
@@ -721,7 +718,7 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
 
         try:
             await self.transport_write(enc_payload)
-        except (Exception, TimeoutError) as ee:  # pylint: disable=broad-except
+        except (Exception, TimeoutError):  # pylint: disable=broad-except
             return self.clean_up_session()
 
         while recv_retries:
@@ -949,10 +946,7 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
             payload = cipher.decrypt(payload[16:])
         elif self.version >= 3.2:  # 3.2 or 3.3 or 3.4
             # Trim header for non-default device type
-            if payload.startswith(self.version_bytes):
-                payload = payload[len(self.version_header) :]
-                # self.debug("removing 3.x=%r", payload)
-            elif self.dev_type == "type_0d" and (len(payload) & 0x0F) != 0:
+            if payload.startswith(self.version_bytes) or self.dev_type == "type_0d" and (len(payload) & 0x0F) != 0:
                 payload = payload[len(self.version_header) :]
                 # self.debug("removing type_0d 3.x header=%r", payload)
 
@@ -975,7 +969,7 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
             if not isinstance(payload, str):
                 try:
                     payload = payload.decode()
-                except Exception as ex:
+                except Exception:
                     self.debug("payload was not string type and decoding failed")
                     return self.error_json(ERR_JSON, payload)
 
@@ -996,7 +990,7 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
         self.debug("Deciphered data = %r", payload)
         try:
             json_payload = json.loads(payload)
-        except Exception as ex:
+        except Exception:
             json_payload = self.error_json(ERR_JSON, payload)
 
             if "devid not" in payload:  # DeviceID Not found.
@@ -1334,6 +1328,6 @@ async def connect(
     except (Exception, asyncio.CancelledError) as ex:
         raise ex
     except:
-        raise Exception(f"The host refused to connect")
+        raise Exception("The host refused to connect")
 
     return protocol

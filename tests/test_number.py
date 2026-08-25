@@ -1,10 +1,13 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.number import (
-    LocalTuyaNumber,
     DOMAIN as PLATFORM_DOMAIN,
 )
+from custom_components.localtuya.number import (
+    LocalTuyaNumber,
+)
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

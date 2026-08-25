@@ -1,8 +1,7 @@
 """Constants for pytuya."""
 
-from enum import IntEnum, Enum
 from dataclasses import dataclass
-from enum import Enum
+from enum import IntEnum
 
 
 class MessagesFormat:

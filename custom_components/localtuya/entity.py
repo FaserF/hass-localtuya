@@ -1,14 +1,14 @@
 """Code shared between all platforms."""
 
 import logging
-from typing import Any, Coroutine, Callable
+from collections.abc import Callable, Coroutine
+from typing import Any
 
-from homeassistant.core import HomeAssistant, State
 from homeassistant.config_entries import ConfigEntry
-
 from homeassistant.const import (
-    CONF_DEVICES,
+    ATTR_VIA_DEVICE,
     CONF_DEVICE_CLASS,
+    CONF_DEVICES,
     CONF_ENTITIES,
     CONF_ENTITY_CATEGORY,
     CONF_FRIENDLY_NAME,
@@ -16,22 +16,19 @@ from homeassistant.const import (
     CONF_ICON,
     CONF_ID,
     CONF_PLATFORM,
-    EntityCategory,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
-    ATTR_VIA_DEVICE,
+    EntityCategory,
 )
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
     async_dispatcher_send,
 )
-
-from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
-from .core import pytuya
-from .coordinator import HassLocalTuyaData, TuyaDevice
 from .const import (
     ATTR_STATE,
     CONF_DEFAULT_VALUE,
@@ -44,6 +41,8 @@ from .const import (
     RESTORE_STATES,
     DeviceConfig,
 )
+from .coordinator import HassLocalTuyaData, TuyaDevice
+from .core import pytuya
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -214,7 +213,10 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
     @property
     def device_info(self):
         """Return device information for the device registry."""
-        from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, format_mac
+        from homeassistant.helpers.device_registry import (
+            CONNECTION_NETWORK_MAC,
+            format_mac,
+        )
 
         device_config = self._device_config
         device_info = DeviceInfo(
@@ -227,14 +229,14 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
         )
         if self._device.is_subdevice and self._device.id != self._device.gateway.id:
             device_info[ATTR_VIA_DEVICE] = (DOMAIN, f"local_{self._device.gateway.id}")
-            
+
         mac = self._device.mac_address
         if mac:
             formatted_mac = format_mac(mac)
             device_info["connections"] = {(CONNECTION_NETWORK_MAC, formatted_mac)}
             # Force merging with OpenWrt device by adding its identifier
             device_info["identifiers"].add(("openwrt", formatted_mac.lower()))
-            
+
         return device_info
 
     @property
@@ -250,7 +252,7 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
     @property
     def unique_id(self) -> str:
         """Return unique device identifier."""
-        if getattr(self, "_attr_unique_id") is not None:
+        if self._attr_unique_id is not None:
             return self._attr_unique_id
 
         return f"local_{self._device_config.id}_{self._dp_id}"
@@ -279,7 +281,7 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
     @property
     def device_class(self):
         """Return the class of this device."""
-        attr_device_class = getattr(self, "_attr_device_class")
+        attr_device_class = self._attr_device_class
         return attr_device_class or self._config.get(CONF_DEVICE_CLASS)
 
     def has_config(self, attr) -> bool:
@@ -327,7 +329,7 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
         if raw_state is not None:
             self._last_state = raw_state
             self.debug(
-                f"Restoring state for entity: {self.name} - state: {str(self._last_state)}"
+                f"Restoring state for entity: {self.name} - state: {self._last_state!s}"
             )
 
     def connection_made(self):
@@ -407,7 +409,7 @@ class LocalTuyaEntity(RestoreEntity, pytuya.ContextualLogger):
                 return
 
         self.debug(
-            f"Entity {self.name} (DP {self._dp_id}) - Restoring state: {str(restore_state)}"
+            f"Entity {self.name} (DP {self._dp_id}) - Restoring state: {restore_state!s}"
         )
 
         # Manually initialise

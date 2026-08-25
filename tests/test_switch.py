@@ -1,8 +1,11 @@
 """Test for localtuya."""
 
-from . import *
 from homeassistant.const import EntityCategory
-from custom_components.localtuya.switch import LocalTuyaSwitch, DOMAIN as SWITCH_DOMAIN
+
+from custom_components.localtuya.switch import DOMAIN as SWITCH_DOMAIN
+from custom_components.localtuya.switch import LocalTuyaSwitch
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

@@ -1,38 +1,35 @@
 """
-    This a file contains available tuya data
-    https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
+This a file contains available tuya data
+https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
 
-    Credits: official HA Tuya integration.
-    Modified by: xZetsubou
+Credits: official HA Tuya integration.
+Modified by: xZetsubou
 """
 
-from homeassistant.components.sensor import SensorStateClass, SensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
-    PERCENTAGE,
-    UnitOfTime,
-    UnitOfPower,
+    CONF_UNIT_OF_MEASUREMENT,
+    DEGREE,
+    LIGHT_LUX,
     PERCENTAGE,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
-    UnitOfTime,
-    CONF_UNIT_OF_MEASUREMENT,
-    UnitOfTemperature,
     UnitOfEnergy,
-    UnitOfVolume,
-    UnitOfElectricPotential,
-    UnitOfMass,
-    DEGREE,
-    LIGHT_LUX,
     UnitOfLength,
+    UnitOfMass,
+    UnitOfPower,
+    UnitOfTemperature,
+    UnitOfTime,
+    UnitOfVolume,
 )
 
-from .base import (
-    DPCode,
-    LocalTuyaEntity,
-    EntityCategory,
-    CLOUD_VALUE,
-)
 from ...const import CONF_SCALING as SCALE_FACTOR
+from .base import (
+    CLOUD_VALUE,
+    DPCode,
+    EntityCategory,
+    LocalTuyaEntity,
+)
 
 
 def localtuya_sensor(unit_of_measurement=None, scale_factor: float = 1) -> dict:

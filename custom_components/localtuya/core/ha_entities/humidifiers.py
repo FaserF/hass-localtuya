@@ -1,24 +1,23 @@
 """
-    This a file contains available tuya data
-    https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
+This a file contains available tuya data
+https://developer.tuya.com/en/docs/iot/standarddescription?id=K9i5ql6waswzq
 
-    Credits: official HA Tuya integration.
-    Modified by: xZetsubou
+Credits: official HA Tuya integration.
+Modified by: xZetsubou
 """
 
-from .base import (
-    DPCode,
-    LocalTuyaEntity,
-    CONF_DEVICE_CLASS,
-    EntityCategory,
-    CLOUD_VALUE,
-)
 from homeassistant.components.humidifier import (
-    HumidifierDeviceClass,
     ATTR_MAX_HUMIDITY,
     ATTR_MIN_HUMIDITY,
     DEFAULT_MAX_HUMIDITY,
     DEFAULT_MIN_HUMIDITY,
+    HumidifierDeviceClass,
+)
+
+from .base import (
+    CLOUD_VALUE,
+    DPCode,
+    LocalTuyaEntity,
 )
 
 CONF_HUMIDIFIER_SET_HUMIDITY_DP = "humidifier_set_humidity_dp"

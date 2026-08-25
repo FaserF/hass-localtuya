@@ -1,13 +1,16 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.vacuum import (
-    LocalTuyaVacuum,
-    DOMAIN as PLATFORM_DOMAIN,
-    VacuumActivity,
     CONF_MODE_DP,
     CONF_PAUSE_DP,
+    LocalTuyaVacuum,
+    VacuumActivity,
 )
+from custom_components.localtuya.vacuum import (
+    DOMAIN as PLATFORM_DOMAIN,
+)
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

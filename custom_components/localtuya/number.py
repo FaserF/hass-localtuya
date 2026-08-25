@@ -4,14 +4,13 @@ import logging
 from functools import partial
 
 import voluptuous as vol
-from homeassistant.components.number import DOMAIN, NumberEntity, DEVICE_CLASSES_SCHEMA
+from homeassistant.components.number import DEVICE_CLASSES_SCHEMA, DOMAIN, NumberEntity
 from homeassistant.const import (
     CONF_DEVICE_CLASS,
-    STATE_UNKNOWN,
     CONF_UNIT_OF_MEASUREMENT,
+    STATE_UNKNOWN,
 )
 
-from .entity import LocalTuyaEntity, async_setup_entry
 from .const import (
     CONF_DEFAULT_VALUE,
     CONF_MAX_VALUE,
@@ -21,6 +20,7 @@ from .const import (
     CONF_SCALING,
     CONF_STEPSIZE,
 )
+from .entity import LocalTuyaEntity, async_setup_entry
 
 _LOGGER = logging.getLogger(__name__)
 

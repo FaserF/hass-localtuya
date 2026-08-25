@@ -1,7 +1,9 @@
 """Test for localtuya."""
 
+from custom_components.localtuya.lock import DOMAIN as PLATFORM_DOMAIN
+from custom_components.localtuya.lock import LocalTuyaLock
+
 from . import *
-from custom_components.localtuya.lock import LocalTuyaLock, DOMAIN as PLATFORM_DOMAIN
 
 STATE_ON = "activated"
 CONFIG = {
@@ -36,9 +38,9 @@ async def test_lock():
     device.status_updated(DPS_STATUS)
     assert entity_1.state == "unlocked"
 
-    device.status_updated({**DPS_STATUS, **{"1": True}})
+    device.status_updated({**DPS_STATUS, "1": True})
     assert not entity_1.is_locked
 
     assert not entity_1.is_jammed
-    device.status_updated({**DPS_STATUS, **{"3": True}})
+    device.status_updated({**DPS_STATUS, "3": True})
     assert entity_1.is_jammed

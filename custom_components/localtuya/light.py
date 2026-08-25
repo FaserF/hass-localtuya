@@ -3,27 +3,26 @@
 import base64
 import logging
 import textwrap
-import homeassistant.util.color as color_util
-import voluptuous as vol
-
 from dataclasses import dataclass
 from functools import partial
-from homeassistant.helpers import selector
+
+import homeassistant.util.color as color_util
+import voluptuous as vol
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_TEMP_KELVIN,
     ATTR_EFFECT,
     ATTR_HS_COLOR,
     ATTR_WHITE,
-    ColorMode,
     DOMAIN,
+    ColorMode,
     LightEntity,
     LightEntityFeature,
 )
 from homeassistant.const import CONF_BRIGHTNESS, CONF_COLOR_TEMP, CONF_SCENE
+from homeassistant.helpers import selector
 
 from .config_flow import col_to_select
-from .entity import LocalTuyaEntity, async_setup_entry
 from .const import (
     CONF_BRIGHTNESS_LOWER,
     CONF_BRIGHTNESS_UPPER,
@@ -37,6 +36,7 @@ from .const import (
     CONF_SCENE_VALUES,
     DictSelector,
 )
+from .entity import LocalTuyaEntity, async_setup_entry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -466,17 +466,11 @@ class LocalTuyaLight(LocalTuyaEntity, LightEntity):
 
     def __to_color_(self, hs, brightness):
         # https://developer.tuya.com/en/docs/iot/dj?id=K9i5ql3v98hn3#title-8-colour_data
-        return "{:04x}{:02x}{:02x}".format(
-            round(hs[0]),
-            round(hs[1] * 255 / 100),
-            round(brightness * 255 / self._upper_brightness),
-        )
+        return f"{round(hs[0]):04x}{round(hs[1] * 255 / 100):02x}{round(brightness * 255 / self._upper_brightness):02x}"
 
     def __to_color_v2(self, hs, brightness):
         # https://developer.tuya.com/en/docs/iot/dj?id=K9i5ql3v98hn3#title-9-colour_data_v2
-        return "{:04x}{:04x}{:04x}".format(
-            round(hs[0]), round(hs[1] * 10.0), brightness
-        )
+        return f"{round(hs[0]):04x}{round(hs[1] * 10.0):04x}{brightness:04x}"
 
     def __to_color_common(self, hs, brightness):
         """Converts HSB values to a string."""
@@ -485,14 +479,7 @@ class LocalTuyaLight(LocalTuyaEntity, LightEntity):
             rgb = color_util.color_hsv_to_RGB(
                 hs[0], hs[1], int(brightness * 100 / self._upper_brightness)
             )
-            return "{:02x}{:02x}{:02x}{:04x}{:02x}{:02x}".format(
-                round(rgb[0]),
-                round(rgb[1]),
-                round(rgb[2]),
-                round(hs[0]),
-                round(hs[1] * 255 / 100),
-                brightness,
-            )
+            return f"{round(rgb[0]):02x}{round(rgb[1]):02x}{round(rgb[2]):02x}{round(hs[0]):04x}{round(hs[1] * 255 / 100):02x}{brightness:02x}"
         else:
             return self.__to_color_v2(hs, brightness)
 

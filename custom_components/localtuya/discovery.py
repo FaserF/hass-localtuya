@@ -6,10 +6,10 @@ based on tuya-convert.py from tuya-convert:
 Maintained by @xZetsubou
 """
 
-import os
 import asyncio
 import json
 import logging
+import os
 from hashlib import md5
 from socket import inet_aton
 
@@ -91,7 +91,7 @@ class TuyaDiscovery(asyncio.DatagramProtocol):
         try:
             try:
                 data = decrypt_udp(data)
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception:  # pylint: disable=broad-except
                 data = data.decode()
             decoded = json.loads(data)
             self.device_found(decoded)

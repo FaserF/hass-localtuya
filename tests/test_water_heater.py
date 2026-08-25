@@ -1,16 +1,19 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.water_heater import (
-    LocalTuyaWaterHeater,
-    DOMAIN as PLATFORM_DOMAIN,
-    CONF_TARGET_TEMPERATURE_DP,
     CONF_CURRENT_TEMPERATURE_DP,
-    CONF_TARGET_TEMPERATURE_LOW_DP,
-    CONF_TARGET_TEMPERATURE_HIGH_DP,
-    CONF_MODES,
     CONF_MODE_DP,
+    CONF_MODES,
+    CONF_TARGET_TEMPERATURE_DP,
+    CONF_TARGET_TEMPERATURE_HIGH_DP,
+    CONF_TARGET_TEMPERATURE_LOW_DP,
+    LocalTuyaWaterHeater,
 )
+from custom_components.localtuya.water_heater import (
+    DOMAIN as PLATFORM_DOMAIN,
+)
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

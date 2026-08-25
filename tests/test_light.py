@@ -1,11 +1,13 @@
 """Test for localtuya."""
 
-from . import *
+from custom_components.localtuya.light import (
+    DOMAIN as PLATFORM_DOMAIN,
+)
 from custom_components.localtuya.light import (
     LocalTuyaLight,
-    DOMAIN as PLATFORM_DOMAIN,
-    ColorMode,
 )
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {

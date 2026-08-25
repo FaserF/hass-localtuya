@@ -2,7 +2,6 @@
 
 import logging
 from functools import partial
-from .config_flow import col_to_select
 
 import voluptuous as vol
 from homeassistant.components.vacuum import (
@@ -12,7 +11,7 @@ from homeassistant.components.vacuum import (
     VacuumEntityFeature,
 )
 
-from .entity import LocalTuyaEntity, async_setup_entry
+from .config_flow import col_to_select
 from .const import (
     CONF_CLEAN_AREA_DP,
     CONF_CLEAN_RECORD_DP,
@@ -25,13 +24,14 @@ from .const import (
     CONF_LOCATE_DP,
     CONF_MODE_DP,
     CONF_MODES,
+    CONF_PAUSE_DP,
     CONF_PAUSED_STATE,
     CONF_POWERGO_DP,
     CONF_RETURN_MODE,
     CONF_RETURNING_STATUS_VALUE,
     CONF_STOP_STATUS,
-    CONF_PAUSE_DP,
 )
+from .entity import LocalTuyaEntity, async_setup_entry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -193,7 +193,7 @@ class LocalTuyaVacuum(LocalTuyaEntity, StateVacuumEntity):
 
     async def async_clean_spot(self, **kwargs):
         """Perform a spot clean-up."""
-        return None
+        return
 
     async def async_locate(self, **kwargs):
         """Locate the vacuum cleaner."""

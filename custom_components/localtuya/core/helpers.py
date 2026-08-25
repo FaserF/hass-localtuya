@@ -2,16 +2,14 @@
 Helpers functions for HASS-LocalTuya.
 """
 
-import asyncio
 import logging
 import os.path
 from enum import Enum
 from fnmatch import fnmatch
 from typing import NamedTuple
 
-from homeassistant.util.yaml import load_yaml, dump
-from homeassistant.const import CONF_PLATFORM, CONF_ENTITIES
-
+from homeassistant.const import CONF_ENTITIES, CONF_PLATFORM
+from homeassistant.util.yaml import dump, load_yaml
 
 import custom_components.localtuya.templates as templates_dir
 
@@ -24,7 +22,6 @@ _LOGGER = logging.getLogger(__name__)
 #          Templates          #
 ###############################
 class templates:
-
     def yaml_dump(config, fname: str | None = None) -> JSON_TYPE:
         """Save yaml config."""
         try:
@@ -93,7 +90,10 @@ class templates:
 
 from ..const import CONF_LOCAL_KEY, CONF_NODE_ID
 
-GATEWAY = NamedTuple("Gateway", [("id", str), ("data", dict)])
+
+class GATEWAY(NamedTuple):
+    id: str
+    data: dict
 
 
 def get_gateway_by_deviceid(device_id: str, cloud_data: dict) -> GATEWAY:
@@ -113,4 +113,3 @@ def get_gateway_by_deviceid(device_id: str, cloud_data: dict) -> GATEWAY:
 ###############################
 #    Auto configure device    #
 ###############################
-from .ha_entities import gen_localtuya_entities

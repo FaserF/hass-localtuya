@@ -8,14 +8,14 @@ from functools import partial
 import voluptuous as vol
 from homeassistant.components.cover import (
     ATTR_POSITION,
-    DOMAIN,
-    CoverEntityFeature,
-    CoverEntity,
     DEVICE_CLASSES_SCHEMA,
+    DOMAIN,
+    CoverEntity,
+    CoverEntityFeature,
 )
 from homeassistant.const import CONF_DEVICE_CLASS
+
 from .config_flow import col_to_select
-from .entity import LocalTuyaEntity, async_setup_entry
 from .const import (
     CONF_COMMANDS_SET,
     CONF_CURRENT_POSITION_DP,
@@ -25,7 +25,7 @@ from .const import (
     CONF_SPAN_TIME,
     CONF_STOP_SWITCH_DP,
 )
-
+from .entity import LocalTuyaEntity, async_setup_entry
 
 # cover states.
 STATE_OPENING = "opening"

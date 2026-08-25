@@ -1,10 +1,13 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.binary_sensor import (
-    LocalTuyaBinarySensor,
     DOMAIN as PLATFORM_DOMAIN,
 )
+from custom_components.localtuya.binary_sensor import (
+    LocalTuyaBinarySensor,
+)
+
+from . import *
 
 STATE_ON = "activated"
 CONFIG = {

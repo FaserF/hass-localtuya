@@ -8,7 +8,6 @@ from homeassistant.components.select import DOMAIN, SelectEntity
 from homeassistant.const import CONF_DEVICE_CLASS, STATE_UNKNOWN
 from homeassistant.helpers import selector
 
-from .entity import LocalTuyaEntity, async_setup_entry
 from .const import (
     CONF_DEFAULT_VALUE,
     CONF_OPTIONS,
@@ -16,6 +15,7 @@ from .const import (
     CONF_RESTORE_ON_RECONNECT,
     DictSelector,
 )
+from .entity import LocalTuyaEntity, async_setup_entry
 
 
 def flow_schema(dps):

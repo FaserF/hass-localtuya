@@ -1,13 +1,16 @@
 """Test for localtuya."""
 
-from . import *
-import copy
+
 from custom_components.localtuya.climate import (
-    LocalTuyaClimate,
-    HVACAction,
-    HVACMode,
     DOMAIN as PLATFORM_DOMAIN,
 )
+from custom_components.localtuya.climate import (
+    HVACAction,
+    HVACMode,
+    LocalTuyaClimate,
+)
+
+from . import *
 
 FAN_SPEED_LIST = ["auto", "low", "middle", "high"]
 FAN_SPEED_DICT = {"1": "Silent", "2": "Low", "3": "Middle", "4": "High"}
@@ -90,7 +93,7 @@ async def test_climate():
 
     assert entity_1._is_on == None
 
-    status = {**DPS_STATUS, **{"1": False}}
+    status = {**DPS_STATUS, "1": False}
     device.status_updated(status)
     assert type(entity_1._state_on) is bool
 
@@ -110,26 +113,26 @@ async def test_climate():
     assert entity_1.fan_mode == "middle"
 
     # Eco Preset
-    device.status_updated({**DPS_STATUS, **{"101": "eco_on"}})
+    device.status_updated({**DPS_STATUS, "101": "eco_on"})
     assert entity_1.preset_mode == "eco"
 
     # heuristic_action
     entity_1._hvac_action_dp = None
-    status = {**DPS_STATUS, **{"2": "manual", "24": 18.9}}
+    status = {**DPS_STATUS, "2": "manual", "24": 18.9}
     device.status_updated(status)
     assert entity_1.hvac_action == HVACAction.HEATING
-    status = {**DPS_STATUS, **{"2": "manual", "24": 21.1}}
+    status = {**DPS_STATUS, "2": "manual", "24": 21.1}
     device.status_updated(status)
     assert entity_1.hvac_action == HVACAction.IDLE
 
     # String DP ID
-    status = {**DPS_STATUS, **{"1": "OFF"}}
+    status = {**DPS_STATUS, "1": "OFF"}
     device.status_updated(status)
     assert not entity_1._is_on
     assert type(entity_1._state_on) is str
 
     # Integer DP ID
-    status = {**DPS_STATUS, **{"1": 1}}
+    status = {**DPS_STATUS, "1": 1}
     device.status_updated(status)
     assert entity_1._is_on
     assert type(entity_1._state_on) is int
@@ -137,6 +140,6 @@ async def test_climate():
     # Swing modes
     assert entity_1.swing_mode == "up-and-down"
     assert entity_1.swing_horizontal_mode == "right-only"
-    device.status_updated({**DPS_STATUS, **{"11": "up", "12": "both"}})
+    device.status_updated({**DPS_STATUS, "11": "up", "12": "both"})
     assert entity_1.swing_mode == "up-only"
     assert entity_1.swing_horizontal_mode == "left-and-right"

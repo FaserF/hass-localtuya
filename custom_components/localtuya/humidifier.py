@@ -2,17 +2,12 @@
 
 import logging
 from functools import partial
-from .config_flow import col_to_select
-from homeassistant.helpers.selector import ObjectSelector
 
 import voluptuous as vol
-from homeassistant.const import CONF_DEVICE_CLASS
 from homeassistant.components.humidifier import (
-    DOMAIN,
-    HumidifierDeviceClass,
     DEVICE_CLASSES_SCHEMA,
+    DOMAIN,
     HumidifierEntity,
-    HumidifierEntityDescription,
     HumidifierEntityFeature,
 )
 from homeassistant.components.humidifier.const import (
@@ -21,17 +16,18 @@ from homeassistant.components.humidifier.const import (
     DEFAULT_MAX_HUMIDITY,
     DEFAULT_MIN_HUMIDITY,
 )
+from homeassistant.const import CONF_DEVICE_CLASS
+from homeassistant.helpers.selector import ObjectSelector
 
+from .config_flow import col_to_select
 from .const import (
-    CONF_HUMIDIFIER_SET_HUMIDITY_DP,
+    CONF_HUMIDIFIER_AVAILABLE_MODES,
     CONF_HUMIDIFIER_CURRENT_HUMIDITY_DP,
     CONF_HUMIDIFIER_MODE_DP,
-    CONF_HUMIDIFIER_AVAILABLE_MODES,
+    CONF_HUMIDIFIER_SET_HUMIDITY_DP,
     DictSelector,
 )
-
 from .entity import LocalTuyaEntity, async_setup_entry
-
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -124,7 +120,7 @@ class LocalTuyaHumidifier(LocalTuyaEntity, HumidifierEntity):
         """Set new target humidity."""
         set_humidity_dp = self._config.get(self._dp_set_humidity, None)
         if set_humidity_dp is None:
-            return None
+            return
 
         await self._device.set_dp(humidity, set_humidity_dp)
 
@@ -137,7 +133,7 @@ class LocalTuyaHumidifier(LocalTuyaEntity, HumidifierEntity):
         """Set new target preset mode."""
         set_mode_dp = self._config.get(self._dp_mode, None)
         if set_mode_dp is None:
-            return None
+            return
 
         await self._device.set_dp(self._available_modes.to_tuya(mode), set_mode_dp)
 

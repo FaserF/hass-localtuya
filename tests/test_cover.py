@@ -1,16 +1,16 @@
 """Test for localtuya."""
 
-from . import *
 from custom_components.localtuya.cover import (
-    LocalTuyaCover,
     DOMAIN as PLATFORM_DOMAIN,
-    STATE_OPENING,
-    STATE_CLOSING,
-    STATE_STOPPED,
-    STATE_SET_CMD,
-    STATE_SET_OPENING,
-    STATE_SET_CLOSING,
 )
+from custom_components.localtuya.cover import (
+    STATE_SET_CLOSING,
+    STATE_SET_OPENING,
+    STATE_STOPPED,
+    LocalTuyaCover,
+)
+
+from . import *
 
 CONFIG = {
     DEVICE_NAME: {
@@ -56,7 +56,7 @@ async def test_cover():
     await entity_1.async_set_cover_position(position=100)
     assert entity_1._current_state == STATE_SET_OPENING
 
-    device.status_updated({**status, **{"2": 100, "3": 100}})
+    device.status_updated({**status, "2": 100, "3": 100})
     assert entity_1.is_closed == False
     await entity_1.async_set_cover_position(position=100)
     assert entity_1._current_state == STATE_STOPPED
