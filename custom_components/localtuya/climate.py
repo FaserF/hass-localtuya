@@ -218,7 +218,7 @@ class LocalTuyaClimate(LocalTuyaEntity, ClimateEntity):
         preset_set: dict = self._config.get(CONF_PRESET_SET, {})
         # Sort Modes If the HVAC isn't supported by HA then we add it as preset.
         if self._preset_dp == self._hvac_mode_dp or not self._preset_dp:
-            for k in hvac_modes.copy().keys():
+            for k in hvac_modes.copy():
                 if k not in HVACMode:
                     self._preset_dp = self._hvac_mode_dp
                     preset_set[k] = hvac_modes.pop(k)

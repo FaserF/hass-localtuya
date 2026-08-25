@@ -63,7 +63,7 @@ async def async_setup(hass: HomeAssistant, config: dict):
     """Set up the LocalTuya integration component."""
     hass.data.setdefault(DOMAIN, {})
 
-    current_entries = hass.config_entries.async_entries(DOMAIN)
+    hass.config_entries.async_entries(DOMAIN)
     device_cache = {}
 
     async def _handle_reload(service: ServiceCall):
@@ -110,14 +110,18 @@ async def async_setup(hass: HomeAssistant, config: dict):
 
         hass_data: HassLocalTuyaData = hass.data[DOMAIN][entry.entry_id]
 
-        if device_id not in device_cache or device_id not in device_cache.get(
-            device_id, {}
+        if (
+            (
+                device_id not in device_cache
+                or device_id not in device_cache.get(device_id, {})
+            )
+            and entry
+            and device_id in entry.data[CONF_DEVICES]
         ):
-            if entry and device_id in entry.data[CONF_DEVICES]:
-                # Save address from config entry in cache to trigger
-                # potential update below
-                host_ip = entry.data[CONF_DEVICES][device_id][CONF_HOST]
-                device_cache[device_id] = {device_id: host_ip}
+            # Save address from config entry in cache to trigger
+            # potential update below
+            host_ip = entry.data[CONF_DEVICES][device_id][CONF_HOST]
+            device_cache[device_id] = {device_id: host_ip}
 
         for subdev_id, dev_config in entry.data[CONF_DEVICES].items():
             if dev_config.get(CONF_NODE_ID):
@@ -130,7 +134,7 @@ async def async_setup(hass: HomeAssistant, config: dict):
 
         if device_id not in device_cache:
             return
-        if not entry.state == ConfigEntryState.LOADED:
+        if entry.state != ConfigEntryState.LOADED:
             return
 
         if device := hass_data.devices.get(device_ip):
@@ -185,7 +189,7 @@ async def async_setup(hass: HomeAssistant, config: dict):
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     """Migrate old entries merging all of them in one."""
     new_version = ENTRIES_VERSION
-    stored_entries = hass.config_entries.async_entries(DOMAIN)
+    hass.config_entries.async_entries(DOMAIN)
     if config_entry.version == 1:
         # This an old version of original integration no need to put it here.
         pass
@@ -496,7 +500,7 @@ def _run_async_listen(hass: HomeAssistant, entry: ConfigEntry):
 
 def _device_id_by_identifiers(identifiers: set[tuple[str, str]]):
     """Return localtuya device ID by device registry identifiers."""
-    return list(identifiers)[0][1].split("_")[-1]
+    return next(iter(identifiers))[1].split("_")[-1]
 
 
 @callback
@@ -519,7 +523,7 @@ def async_device_id_by_entity_id(hass: HomeAssistant, entity_id: str):
     ent_reg = er.async_get(hass)
     dev_reg = dr.async_get(hass)
     if device := dev_reg.async_get(ent_reg.async_get(entity_id).device_id):
-        return list(device.identifiers)[0][1].split("_")[-1]
+        return next(iter(device.identifiers))[1].split("_")[-1]
 
     return None
 

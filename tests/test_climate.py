@@ -1,6 +1,5 @@
 """Test for localtuya."""
 
-
 from custom_components.localtuya.climate import (
     DOMAIN as PLATFORM_DOMAIN,
 )

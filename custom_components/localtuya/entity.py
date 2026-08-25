@@ -54,7 +54,7 @@ async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
-    async_setup_services: Coroutine[HomeAssistant, list, None] = None,
+    async_setup_services: Coroutine[HomeAssistant, list, None] | None = None,
 ):
     """Set up a Tuya platform based on a config entry.
 

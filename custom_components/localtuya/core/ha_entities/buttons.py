@@ -139,16 +139,6 @@ BUTTONS: dict[str, tuple[LocalTuyaEntity, ...]] = {
             entity_category=EntityCategory.CONFIG,
         ),
     ),
-    # Smart Pet Feeder
-    # https://developer.tuya.com/en/docs/iot/categorycwwsq?id=Kaiuz2b6vydld
-    "cwwsq": (
-        LocalTuyaEntity(
-            id=DPCode.FACTORY_RESET,
-            name="Factory Reset",
-            icon="mdi:cog-counterclockwise",
-            entity_category=EntityCategory.CONFIG,
-        ),
-    ),
     # Cat litter box
     # https://developer.tuya.com/en/docs/iot/f?id=Kakg309qkmuit
     "msp": (

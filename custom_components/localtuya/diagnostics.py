@@ -56,7 +56,7 @@ async def async_get_device_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics for a device entry."""
     data = {}
-    dev_id = list(device.identifiers)[0][1].split("_")[-1]
+    dev_id = next(iter(device.identifiers))[1].split("_")[-1]
     data[DEVICE_CONFIG] = entry.data[CONF_DEVICES][dev_id].copy()
     # NOT censoring private information on device diagnostic data
     # local_key = data[DEVICE_CONFIG][CONF_LOCAL_KEY]
@@ -83,7 +83,7 @@ async def async_get_device_diagnostics(
         "connections": list(device.connections),
     }
 
-    host = data[DEVICE_CONFIG].get("host")
+    data[DEVICE_CONFIG].get("host")
     data["all_device_trackers"] = [
         {
             "entity_id": state.entity_id,

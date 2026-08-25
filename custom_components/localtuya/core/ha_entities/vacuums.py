@@ -36,14 +36,14 @@ DEFAULT_STOP_STATUS = "standby"
 
 
 def localtuya_vaccuums(
-    modes: str = None,
-    returning_status_value: str = None,
-    return_mode: str = None,
-    fan_speeds: str = None,
-    paused_state: str = None,
-    stop_status: str = None,
-    idle_status_value: str = None,
-    docked_status_value: str = None,
+    modes: str | None = None,
+    returning_status_value: str | None = None,
+    return_mode: str | None = None,
+    fan_speeds: str | None = None,
+    paused_state: str | None = None,
+    stop_status: str | None = None,
+    idle_status_value: str | None = None,
+    docked_status_value: str | None = None,
 ) -> dict:
     """Will return dict with the vacuum localtuya entity configs"""
     data = {

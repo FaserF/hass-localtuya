@@ -299,10 +299,9 @@ class TuyaDevice(TuyaListener, ContextualLogger):
                     state.attributes.get("ip") == self._device_config.host
                     or state.attributes.get("host") == self._device_config.host
                     or suffix in state.entity_id.lower()
-                ):
-                    if maybe_mac := state.attributes.get("mac"):
-                        mac = maybe_mac
-                        break
+                ) and (maybe_mac := state.attributes.get("mac")):
+                    mac = maybe_mac
+                    break
 
         if mac:
             self._mac_address = mac

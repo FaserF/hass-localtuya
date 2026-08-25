@@ -59,8 +59,8 @@ COVER_MODES = {
 
 COVER_TIMEOUT_TOLERANCE = 3.0
 
-DEF_CMD_SET = list(COVER_COMMANDS.values())[0]
-DEF_POS_MODE = list(COVER_MODES.values())[0]
+DEF_CMD_SET = next(iter(COVER_COMMANDS.values()))
+DEF_POS_MODE = next(iter(COVER_MODES.values()))
 DEFAULT_SPAN_TIME = 25.0
 
 

@@ -516,7 +516,7 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
         vals = (error_codes[number], str(number), spayload)
         self.debug("ERROR %s - %s - payload: %s", *vals)
 
-        return json.loads('{ "Error":"%s", "Err":"%s", "Payload":%s }' % vals)
+        return json.loads('{{ "Error":"{}", "Err":"{}", "Payload":{} }}'.format(*vals))
 
     def _msg_subdevs_query(self, decoded_message):
         """
@@ -747,9 +747,9 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
     async def exchange(
         self,
         command: CMDType,
-        dps: dict = None,
-        nodeID: str = None,
-        payload: dict = None,
+        dps: dict | None = None,
+        nodeID: str | None = None,
+        payload: dict | None = None,
     ):
         """Send and receive a message, returning response from device."""
         if not self.is_connected:
@@ -946,7 +946,11 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
             payload = cipher.decrypt(payload[16:])
         elif self.version >= 3.2:  # 3.2 or 3.3 or 3.4
             # Trim header for non-default device type
-            if payload.startswith(self.version_bytes) or self.dev_type == "type_0d" and (len(payload) & 0x0F) != 0:
+            if (
+                payload.startswith(self.version_bytes)
+                or self.dev_type == "type_0d"
+                and (len(payload) & 0x0F) != 0
+            ):
                 payload = payload[len(self.version_header) :]
                 # self.debug("removing type_0d 3.x header=%r", payload)
 
@@ -1102,7 +1106,6 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
     # adds protocol header (if needed) and encrypts
     def _encode_message(self, msg: MessagePayload):
         hmac_key = None
-        iv = None
         payload = msg.payload
         self.cipher = AESCipher(self.local_key)
 
@@ -1114,7 +1117,6 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
             self.debug("final payload for cmd %r: %r", msg.cmd, payload)
 
             if self.version >= 3.5:
-                iv = True
                 # seqno cmd retcode payload crc crc_good, prefix, iv
                 msg = TuyaMessage(
                     self.seqno,
@@ -1171,13 +1173,13 @@ class TuyaProtocol(asyncio.Protocol, ContextualLogger):
     def _generate_payload(
         self,
         command: CMDType,
-        data: dict = None,
-        gwId: str = None,
-        devId: str = None,
-        uid: str = None,
-        nodeId: str = None,
-        rawData: dict = None,
-        reqType: str = None,
+        data: dict | None = None,
+        gwId: str | None = None,
+        devId: str | None = None,
+        uid: str | None = None,
+        nodeId: str | None = None,
+        rawData: dict | None = None,
+        reqType: str | None = None,
     ):
         """
         Generate the payload to be sent.
@@ -1324,9 +1326,9 @@ async def connect(
                 errno.EHOSTUNREACH,
                 os.strerror(errno.EHOSTUNREACH) + f" ('{address}', '{port}')",
             )
-        raise ex
-    except (Exception, asyncio.CancelledError) as ex:
-        raise ex
+        raise
+    except (Exception, asyncio.CancelledError):
+        raise
     except:
         raise Exception("The host refused to connect")
 

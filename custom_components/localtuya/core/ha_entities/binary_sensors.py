@@ -320,15 +320,6 @@ BINARY_SENSORS: dict[str, tuple[LocalTuyaEntity, ...]] = {
             custom_configs=ON_AQAB,
         ),
     ),
-    # Access Control
-    # https://developer.tuya.com/en/docs/iot/s?id=Kb0o2xhlkxbet
-    "mk": (
-        LocalTuyaEntity(
-            id=DPCode.CLOSED_OPENED_KIT,
-            device_class=BinarySensorDeviceClass.LOCK,
-            custom_configs=ON_AQAB,
-        ),
-    ),
     # Luminance Sensor
     # https://developer.tuya.com/en/docs/iot/categoryldcg?id=Kaiuz3n7u69l8
     "ldcg": (

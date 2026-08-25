@@ -43,9 +43,8 @@ class AESCipher:
         self, enc, use_base64=True, decode_text=True, iv=False, header=None, tag=None
     ):
         """Decrypt data from device."""
-        if not iv:
-            if use_base64:
-                enc = base64.b64decode(enc)
+        if not iv and use_base64:
+            enc = base64.b64decode(enc)
 
         if iv:
             if iv is True:

@@ -100,7 +100,6 @@ MAP_CLIMATE_MODES = {
     "dehum": HVACMode.DRY,
     "wind": HVACMode.FAN_ONLY,
     "fan": HVACMode.FAN_ONLY,
-    "off": HVACMode.OFF,
     "0": HVACMode.COOL,
     "1": HVACMode.HEAT,
     "2": HVACMode.FAN_ONLY,

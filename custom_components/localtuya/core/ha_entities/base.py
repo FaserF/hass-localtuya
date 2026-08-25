@@ -51,12 +51,14 @@ class LocalTuyaEntity:
         entity_category="None",
         device_class=None,
         state_class=None,
-        custom_configs: dict[str, Any | tuple[Any, CLOUD_VALUE]] = {},
-        condition_contains_any: list = None,
+        custom_configs: dict[str, Any | tuple[Any, CLOUD_VALUE]] | None = None,
+        condition_contains_any: list | None = None,
         **kwargs,
     ):
         # platform, name, icon, entity_category, device_class, *key
         # self.platform = platform
+        if custom_configs is None:
+            custom_configs = {}
         self.name = name
         self.data = {
             CONF_FRIENDLY_NAME: name,

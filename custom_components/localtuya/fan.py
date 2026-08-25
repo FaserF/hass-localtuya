@@ -101,9 +101,9 @@ class LocalTuyaFan(LocalTuyaEntity, FanEntity):
 
     async def async_turn_on(
         self,
-        speed: str = None,
-        percentage: int = None,
-        preset_mode: str = None,
+        speed: str | None = None,
+        percentage: int | None = None,
+        preset_mode: str | None = None,
         **kwargs,
     ) -> None:
         """Turn on the entity."""
@@ -145,10 +145,8 @@ class LocalTuyaFan(LocalTuyaEntity, FanEntity):
                 )
             else:
                 await self._device.set_dp(
-                    int(
-                        math.ceil(
-                            percentage_to_ranged_value(self._speed_range, percentage)
-                        )
+                    math.ceil(
+                        percentage_to_ranged_value(self._speed_range, percentage)
                     ),
                     self._config.get(CONF_FAN_SPEED_CONTROL),
                 )

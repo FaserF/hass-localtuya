@@ -105,7 +105,7 @@ def col_to_select(
                 ],
                 mode=SelectSelectorMode.DROPDOWN,
                 custom_value=custom_value,
-                multiple=True if multi_select else False,
+                multiple=bool(multi_select),
             )
         )
     elif type(opt_list) == list:
@@ -121,7 +121,7 @@ def col_to_select(
                 ],
                 mode=SelectSelectorMode.DROPDOWN,
                 custom_value=custom_value,
-                multiple=True if multi_select else False,
+                multiple=bool(multi_select),
             )
         )
 
@@ -189,7 +189,7 @@ class LocaltuyaConfigFlow(ConfigFlow, domain=DOMAIN):
                     user_input[i] = ""
                 return await self._create_entry(user_input)
 
-            cloud_api, res = await attempt_cloud_connection(user_input)
+            _cloud_api, res = await attempt_cloud_connection(user_input)
 
             if not res:
                 return await self._create_entry(user_input)
@@ -372,7 +372,7 @@ class LocalTuyaOptionsFlowHandler(OptionsFlow):
         entries = self.hass.config_entries.async_entries(DOMAIN)
         configured_Devices = []
         for entry in entries:
-            for devID in entry.data[CONF_DEVICES].keys():
+            for devID in entry.data[CONF_DEVICES]:
                 configured_Devices.append(devID)
 
         for dev_id, dev in allDevices.items():
@@ -535,7 +535,7 @@ class LocalTuyaOptionsFlowHandler(OptionsFlow):
                 errors["base"] = "unknown"
             except Exception as ex:
                 _LOGGER.debug("Unexpected exception: %s", ex)
-                raise ex
+                raise
 
         defaults = {}
         if self.editing_device:
@@ -607,14 +607,12 @@ class LocalTuyaOptionsFlowHandler(OptionsFlow):
     async def async_step_auto_configure_device(self, user_input=None):
         """Handle asking which templates to use"""
 
-        errors = {}
         placeholders = {}
 
         # Gather the information
         is_cloud = not self.config_entry.data.get(CONF_NO_CLOUD)
         dev_id = self.selected_device
         category = None
-        node_id = self.nodeID
         device_data = self.cloud_data.device_list.get(dev_id)
         if device_data:
             category = self.cloud_data.device_list[dev_id].get(TUYA_CATEGORY, "")
@@ -800,7 +798,9 @@ class LocalTuyaOptionsFlowHandler(OptionsFlow):
             description_placeholders=placeholders,
         )
 
-    async def async_step_confirm(self, msg: str, confirm_callback: Coroutine = None):
+    async def async_step_confirm(
+        self, msg: str, confirm_callback: Coroutine | None = None
+    ):
         """Create a confirmation config flow page. If submitted, the `confirm_callback` will be called."""
         if confirm_callback:
             self._confirm_callback = confirm_callback
@@ -876,7 +876,7 @@ async def setup_localtuya_devices(
     devices = {}
     fails = {}
 
-    def update_fails(dev_id: str, reason: str, msg: str = None):
+    def update_fails(dev_id: str, reason: str, msg: str | None = None):
         name = devices_cloud_data[dev_id].get(CONF_NAME, dev_id)
         fails.update({dev_id: {"name": name, "reason": reason}})
         if log_fails:
@@ -887,7 +887,7 @@ async def setup_localtuya_devices(
     entries = hass.config_entries.async_entries(DOMAIN)
     configured_Devices = []
     for entry in entries:
-        for devID in entry.data[CONF_DEVICES].keys():
+        for devID in entry.data[CONF_DEVICES]:
             configured_Devices.append(devID)
 
     for dev_id, data in discovered_devices.items():
@@ -963,17 +963,19 @@ async def discover_devices() -> tuple[dict[str, dict], dict[str, str]]:
 
 
 def devices_schema(
-    discovered_devices, cloud_devices_list, add_custom_device=True, existed_devices={}
+    discovered_devices, cloud_devices_list, add_custom_device=True, existed_devices=None
 ):
     """Create schema for devices step."""
+    if existed_devices is None:
+        existed_devices = {}
     known_devices = {}
     devices = {}
     for dev_id, dev_host in discovered_devices.items():
         dev_name = dev_id
         # when editing devices get INFOS from stored!.
-        if not add_custom_device and dev_id in existed_devices.keys():
+        if not add_custom_device and dev_id in existed_devices:
             dev_name = existed_devices[dev_id].get(CONF_FRIENDLY_NAME, dev_id)
-        elif dev_id in cloud_devices_list.keys():
+        elif dev_id in cloud_devices_list:
             dev_name = cloud_devices_list[dev_id][CONF_NAME]
 
             known_devices[f"{dev_name} ({dev_host})"] = dev_id

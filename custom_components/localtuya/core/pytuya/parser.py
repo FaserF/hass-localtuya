@@ -12,7 +12,7 @@ from .const import Affix, MessagesFormat, TuyaHeader, TuyaMessage
 _LOGGER = logging.getLogger(__name__)
 
 
-def pack_message(msg: TuyaMessage, hmac_key: bytes = None):
+def pack_message(msg: TuyaMessage, hmac_key: bytes | None = None):
     """Pack a TuyaMessage into bytes."""
     if msg.prefix == Affix.prefix_55aa.value:
         header_fmt = MessagesFormat.HEADER_55AA
@@ -30,7 +30,7 @@ def pack_message(msg: TuyaMessage, hmac_key: bytes = None):
         header_data = (msg.prefix, 0, msg.seqno, msg.cmd, msg_len)
     else:
         raise ValueError(
-            "pack_message() cannot handle message format %08X" % msg.prefix
+            f"pack_message() cannot handle message format {msg.prefix:08X}"
         )
 
     # Create full message excluding CRC and suffix
@@ -84,7 +84,7 @@ def unpack_message(
         msg_len = header_len + header.length + 4
     else:
         raise ValueError(
-            "unpack_message() cannot handle message format %08X" % header.prefix
+            f"unpack_message() cannot handle message format {header.prefix:08X}"
         )
 
     if len(data) < msg_len:
@@ -179,7 +179,7 @@ def parse_header(data: bytes, logger=_LOGGER):
     elif data[:4] == Affix.prefix_55aa.bin:
         fmt = MessagesFormat.HEADER_55AA
     else:
-        err = f"Prefix Does not match! {prefix} known {set(p for p in Affix.prefixes)}"
+        err = f"Prefix Does not match! {prefix} known {set(Affix.prefixes)}"
         logger.error(err)
         raise DecodeError(err)
 
@@ -197,11 +197,11 @@ def parse_header(data: bytes, logger=_LOGGER):
         prefix, seqno, cmd, payload_len = unpacked
         total_length = payload_len + header_len
     elif prefix == Affix.prefix_6699.value:
-        prefix, unknown, seqno, cmd, payload_len = unpacked
+        prefix, _unknown, seqno, cmd, payload_len = unpacked
         # seqno |= unknown << 32
         total_length = payload_len + header_len + len(Affix.suffix_6699.bin)
     else:
-        err = f"Prefix Does not match! {prefix} known {set(p for p in Affix.prefixes)}"
+        err = f"Prefix Does not match! {prefix} known {set(Affix.prefixes)}"
         logger.error(err)
         raise DecodeError(err)
 
@@ -216,4 +216,3 @@ def parse_header(data: bytes, logger=_LOGGER):
 
 class DecodeError(Exception):
     """Specific Exception caused by decoding error."""
-

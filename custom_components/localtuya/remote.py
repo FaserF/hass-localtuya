@@ -213,7 +213,7 @@ class LocalTuyaRemote(LocalTuyaEntity, RemoteEntity):
         if not self._attr_is_on:
             raise ServiceValidationError(f"Remote {self.entity_id} is turned off")
 
-        now, timeout = 0, kwargs.get(ATTR_TIMEOUT, 30)
+        _now, timeout = 0, kwargs.get(ATTR_TIMEOUT, 30)
 
         device = kwargs.get(ATTR_DEVICE)
         commands = kwargs.get(ATTR_COMMAND)
@@ -400,7 +400,7 @@ class LocalTuyaRemote(LocalTuyaEntity, RemoteEntity):
         self._codes.update(await self._codes_storage.async_load() or {})
 
         if self._codes:
-            for dev in self._codes.keys():
+            for dev in self._codes:
                 self._global_codes.update(self._codes[dev])
 
         self._storage_loaded = True
@@ -441,7 +441,7 @@ class LocalTuyaRemote(LocalTuyaEntity, RemoteEntity):
 
     def status_updated(self):
         """Device status was updated."""
-        state = self.dp_value(self._dp_id)
+        self.dp_value(self._dp_id)
         if (dp_recv := self.dp_value(self._dp_recieve)) != self._last_code:
             self._last_code = dp_recv
             self._event.set()

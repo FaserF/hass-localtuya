@@ -125,7 +125,7 @@ class TuyaCloudApi:
             "\n"
             + "".join(
                 [
-                    "%s:%s\n" % (key, headers[key])  # Headers
+                    f"{key}:{headers[key]}\n"  # Headers
                     for key in headers.get("Signature-Headers", "").split(":")
                     if key in headers
                 ]
@@ -136,9 +136,11 @@ class TuyaCloudApi:
         # self._logger.debug("PAYLOAD: %s", payload)
         return payload
 
-    async def async_make_request(self, method, url, body=None, headers={}):
+    async def async_make_request(self, method, url, body=None, headers=None):
         """Perform requests."""
         # obtain new token if expired.
+        if headers is None:
+            headers = {}
         if not self.token_validate and self._token_expire_time != -1:
             if (res := await self.async_get_access_token()) and res != "ok":
                 return self._logger.debug(f"Refresh Token failed due to: {res}")
